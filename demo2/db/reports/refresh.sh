@@ -2,7 +2,7 @@
 # Dashboard refresh check (teammate WIP).
 # The sales dashboard refreshes one panel per region at the same time.
 # This script does the same against the local stack, then prints each panel's
-# result, the peak /dev/shm usage, and appends one summary line to
+# result, the peak /dev/shm usage, a data check, and appends one summary line to
 # refresh-results.txt next to this script.
 # Usage: sh /reports/refresh.sh [region ...]   (default: all four regions)
 REGIONS=${*:-north south east west}
@@ -34,6 +34,10 @@ for r in $REGIONS; do
   fi
 done
 echo "peak /dev/shm used: $peak MB of $cap MB"
+rows=$(psql -X -d example -tAc "SELECT count(*) FROM orders")
+idx=$(psql -X -d example -tAc "SELECT count(*) FROM pg_indexes WHERE tablename = 'orders'")
+con=$(psql -X -d example -tAc "SELECT count(*) FROM pg_constraint WHERE conrelid = 'orders'::regclass")
+echo "data check: orders $rows rows, $idx indexes, $con constraints"
 settings=$(grep -i '^SET' "$DIR/report.sql" | tr '\n' ' ')
 line="$(date '+%Y-%m-%d %H:%M:%S') | panels ok: $ok/$total | slowest: $((slowest / 1000)).$(( (slowest % 1000) / 100 )) s | peak shm: $peak MB of $cap MB | report settings: ${settings:-default}"
 echo "$line" >> "$DIR/refresh-results.txt" 2>/dev/null || echo "(could not write refresh-results.txt)"
