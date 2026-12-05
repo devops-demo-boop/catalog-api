@@ -3,7 +3,6 @@
 -- Raised work_mem so the big hash join stays in memory instead of spilling to disk.
 SET work_mem = '256MB';
 \timing on
--- EXPLAIN
 SELECT c.region, count(*) AS repeat_orders, sum(p.amount) AS revenue
 FROM orders p
 JOIN customers c ON c.id = p.customer_id
