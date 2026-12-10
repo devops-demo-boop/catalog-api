@@ -1,0 +1,1 @@
+2026-11-28 17:42 | trial | concurrency 8 | done 40/40 | lost 0 | restarts 0 | 6.5 s | window met | peak 393 MB of no limit
