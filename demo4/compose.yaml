@@ -1,0 +1,39 @@
+services:
+  api:
+    build: ./app
+    command: ["python", "api.py"]
+    ports:
+      - "8084:8080"
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      BATCH_WINDOW_S: "20"
+      EXPORT_MONTH: "2026-11"
+    volumes:
+      - exports:/exports
+      - ./results:/results
+    depends_on:
+      - redis
+
+  worker:
+    build: ./app
+    command: ["python", "worker.py"]
+    restart: always
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      # 8 threads so the month-end export finishes 8x faster
+      WORKER_CONCURRENCY: "8"
+    mem_limit: 256m
+    memswap_limit: 256m
+    volumes:
+      - exports:/exports
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7.4.1-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs:
+      - /data
+
+volumes:
+  exports:
