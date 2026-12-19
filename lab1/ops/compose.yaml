@@ -1,0 +1,25 @@
+# Site ops team: host tools that run next to the orders stack (lab).
+name: lab-ops
+
+services:
+  watchdog:
+    image: docker:27.5.1-cli
+    command: sh /ops/watchdog.sh
+    environment:
+      PROBE_URL: http://edge:8000/health
+      TARGET: lab-api-1
+    volumes:
+      - ./watchdog.sh:/ops/watchdog.sh:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
+    mem_limit: 64m
+    pids_limit: 64
+    restart: unless-stopped
+    networks: [lab, default]
+
+networks:
+  lab:
+    name: lab_default
+    external: true
