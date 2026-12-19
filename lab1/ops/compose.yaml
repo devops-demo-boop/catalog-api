@@ -1,5 +1,5 @@
-# Site ops team: host tools that run next to the orders stack (lab).
-name: lab-ops
+# Site ops team: host tools that run next to the orders stack (lab1).
+name: lab1-ops
 
 services:
   watchdog:
@@ -7,7 +7,7 @@ services:
     command: sh /ops/watchdog.sh
     environment:
       PROBE_URL: http://edge:8000/health
-      TARGET: lab-api-1
+      TARGET: lab1-api-1
     volumes:
       - ./watchdog.sh:/ops/watchdog.sh:ro
       - /var/run/docker.sock:/var/run/docker.sock
@@ -17,9 +17,9 @@ services:
     mem_limit: 64m
     pids_limit: 64
     restart: unless-stopped
-    networks: [lab, default]
+    networks: [lab1, default]
 
 networks:
-  lab:
-    name: lab_default
+  lab1:
+    name: lab1_default
     external: true

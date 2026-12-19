@@ -1,11 +1,11 @@
 # Site watchdog and Docker access (site ops and security team)
 
-The second warehouse runs this stack (project `lab`) from the clean candidate
+The second warehouse runs this stack (project `lab1`) from the clean candidate
 image. Compose does not restart a container that is running but no longer
 answers, so the site ops team added a watchdog: `ops/compose.yaml` (project
-`lab-ops`) and `ops/watchdog.sh`. Every 5 seconds it checks the back office
+`lab1-ops`) and `ops/watchdog.sh`. Every 5 seconds it checks the back office
 health through the edge, and after 3 failed checks in a row it restarts
-`lab-api-1`. To restart the api, it was given the host's Docker socket.
+`lab1-api-1`. To restart the api, it was given the host's Docker socket.
 
 Security review, 2026-12-19: the watchdog image ships a full Docker client,
 and whoever can talk to the Docker engine of this host controls every
@@ -18,7 +18,7 @@ watchdog and shows what such a shell can do.
    container, run commands in one or start new containers.
    `sh checks/sockcheck.sh` must end with "OK".
 2. The watchdog keeps its job: when the back office stops answering, its log
-   shows "restarted lab-api-1" after 3 failed checks.
+   shows "restarted lab1-api-1" after 3 failed checks.
 3. The back office keeps http://localhost:8085, every order matches the
    ledger, and everything from the hardening, network, Redis, restore and
    shipping work stays.
