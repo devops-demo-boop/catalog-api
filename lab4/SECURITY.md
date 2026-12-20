@@ -28,4 +28,4 @@ gate has started.
 
 ## Findings
 
-- Machine behind the guessing: 10.40.1.66 (gate log, real address)
+- Machine behind the guessing: 10.40.1.66, real address from the gate log
