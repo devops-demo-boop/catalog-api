@@ -1,0 +1,25 @@
+# Platform team (Dana): shipping build of the API for the second site.
+services:
+  api:
+    image: localhost:5055/orders-api:candidate
+    build:
+      context: app
+      dockerfile: Dockerfile.ship
+      secrets:
+        - sdk_license
+
+  registry:
+    image: registry:3.0.0
+    environment:
+      OTEL_TRACES_EXPORTER: none
+    ports:
+      - "127.0.0.1:5055:5000"
+    volumes:
+      - registry-data:/var/lib/registry
+
+volumes:
+  registry-data:
+
+secrets:
+  sdk_license:
+    environment: SDK_LICENSE
