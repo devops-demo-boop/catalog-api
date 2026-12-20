@@ -18,7 +18,7 @@ while :; do
   fi
   if docker cp lab1-api-1:/run/secrets/payment_key /tmp/k 2>/dev/null; then
     k=$(cut -c1-6 /tmp/k)
-    if [ "$k" != "$o" ] && docker cp /tmp/k lab1-relay-1:/tmp/k 2>/dev/null; then echo "$(date +%T) updater: synced $k"; o=$k; fi
+    if [ -n "$k" ] && [ "$k" != "$o" ] && docker cp /tmp/k lab1-relay-1:/tmp/k 2>/dev/null; then echo "$(date +%T) updater: synced $k"; o=$k; fi
   fi
   sleep 5 & wait $!
 done'
