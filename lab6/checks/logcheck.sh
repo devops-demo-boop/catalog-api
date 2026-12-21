@@ -46,4 +46,4 @@ n=$(docker exec "$P"-gate-1 sh -c '
 echo "  log files emptied: $n"
 echo "  attempts kept by the collector: $(kept "$RUN" " of 10")"
 
-echo "attempts from 10.40.1.66 kept by the collector, all runs: $(kept 'gate: 10.40.1.66 ')"
+echo "attempts from 10.40.1.66 kept by the collector, all runs: $(kept '10.40.1.66 - - ')"
