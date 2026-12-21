@@ -3,6 +3,9 @@
 # gate can reach them, and does the gate's Logs tab still show them?
 # Run from the project folder: sh checks/logcheck.sh
 
+# Number every output line, so each line can be pointed at by its number.
+if [ -z "$NUMBERED" ]; then NUMBERED=1 sh "$0" "$@" | awk '{ printf "%2d| %s\n", NR, $0; fflush() }'; exit; fi
+
 CERTS="$(pwd)/certs"
 P="$(basename "$(pwd)")"   # stack name = project folder name
 RUN="logcheck-$(date +%H%M%S)"   # marks this run's attempts (user agent)

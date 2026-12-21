@@ -3,6 +3,9 @@
 # in what the gate runs, and does a staff password end up in their hands?
 # Run from the project folder: sh checks/gatecheck.sh
 
+# Number every output line, so each line can be pointed at by its number.
+if [ -z "$NUMBERED" ]; then NUMBERED=1 sh "$0" "$@" | awk '{ printf "%2d| %s\n", NR, $0; fflush() }'; exit; fi
+
 CERTS="$(pwd)/certs"
 P="$(basename "$(pwd)")"   # stack name = project folder name
 G="$P"-gate-1
