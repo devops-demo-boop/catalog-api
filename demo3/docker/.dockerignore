@@ -1,8 +1,0 @@
-# keep the build context small and secrets out of the image
-.git
-.env
-data/
-notebooks/
-tests/
-**/__pycache__
-build-checks.txt
