@@ -1,0 +1,31 @@
+# Which accounts were targeted (security team, Ines, 2026-12-23)
+
+## What HR asked
+
+- HR wants to make every staff member whose account was targeted change
+  their password. For that they need to know which account each guess was
+  for, on the guessing night and on every night since.
+- The kept record (LOGS.md) has the time, the real address and the answer
+  of every login attempt, but not the account: the account is in the login
+  form, and the gate does not write the form down.
+- Last week a second machine, 10.40.1.68, guessed with its own tool. We
+  copied its requests into our check as they arrived.
+
+## Limits
+
+1. Every guess the portal answers must show which account it was for, in
+   the gate's Logs tab and in the collector.
+2. No password, not even a wrong guess, may be written anywhere: not in the
+   Logs tab, not in the collector, not in a file inside the gate.
+3. Everything in LOGS.md, GATE.md, TLS.md and KEYS.md stays true: run
+   logcheck, gatecheck and tlscheck after the change.
+4. The portal code, the load balancer block and its profiles, and the
+   collector stay as they are. The gate's settings may change.
+
+## Check
+
+`sh checks/auditcheck.sh` replays 5 guesses from 10.40.1.67 and 5 from the
+second machine's tool, one staff login, then looks for the account on every
+line and for any password in the gate's Logs tab, in the collector and in
+the files inside the gate. The limit remembers recent attempts, so run it
+right after the gate has started.

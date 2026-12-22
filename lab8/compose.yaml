@@ -1,0 +1,67 @@
+# Staff portal of the second warehouse.
+# Staff reach it from the site network through the site load balancer.
+services:
+  portal:
+    build: portal
+    networks: [app]
+    restart: unless-stopped
+
+  collector:
+    build: collector
+    volumes:
+      - evidence:/evidence
+    networks:
+      logs:
+        ipv4_address: 10.40.3.30
+    restart: unless-stopped
+
+  gate:
+    build: gate
+    depends_on: [portal, collector]
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+    networks:
+      app: {}
+      logs: {}
+      dmz:
+        ipv4_address: 10.40.2.20
+    restart: unless-stopped
+
+  # Platform team's load balancer block, the same at every site (PLATFORM.md).
+  lb:
+    image: nginx:1.27.3-alpine
+    command: nginx -c /etc/nginx/lb/tls-pass-proxy.conf -g "daemon off;"
+    volumes:
+      - ./lb:/etc/nginx/lb:ro
+    depends_on: [gate]
+    networks:
+      site:
+        ipv4_address: 10.40.1.10
+      dmz:
+        ipv4_address: 10.40.2.10
+    restart: unless-stopped
+
+networks:
+  app:
+    internal: true
+  dmz:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.40.2.0/24
+  site:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.40.1.0/24
+  logs:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.40.3.0/24
+volumes:
+  evidence: {}
