@@ -6,7 +6,8 @@ Our standard for sites that need the account of every login in their log.
   gate, instead of main.
 - A login line starts like a main line: the real address, two dashes, the
   time, the request line in double quotes, the answer and the size of the
-  answer, then the client's tool in double quotes.
+  answer, then the client's tool in double quotes. The main format comes
+  with the nginx image, in its own /etc/nginx/nginx.conf.
 - At the end it adds user= and the account from the user field of the login
   form, or a dash when a request has no account. Read the user field only:
   never the whole form, never the password field.

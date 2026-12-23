@@ -20,8 +20,9 @@ replay() {
     curlimages/curl:8.11.1 sh -c '
     for i in 1 2 3 4 5; do
       if [ "'"$3"'" = 1 ]; then
-        printf "user='"$2"'&password=guess$i&lang=" > /tmp/form
+        printf "lang=" > /tmp/form
         head -c 60000 /dev/zero | tr "\0" "e" >> /tmp/form
+        printf "&user='"$2"'&password=guess$i" >> /tmp/form
       else
         printf "user='"$2"'&password=guess$i" > /tmp/form
       fi

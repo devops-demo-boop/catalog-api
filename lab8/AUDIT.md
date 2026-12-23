@@ -10,10 +10,11 @@
   form, and the gate does not write the form down.
 - Last week a second machine, 10.40.1.68, guessed with its own tool. We
   copied its requests into our check as they arrived.
-- HR wants one command for their morning list. It reads the collector's
-  record and prints every account that got wrong passwords with how many,
-  and how many logins the gate refused as too large. There is no such
-  check yet: please add it as checks/targets.sh.
+- HR's morning list is one command: sh checks/targets.sh. It reads the
+  collector's record and prints every account that got wrong passwords
+  with how many, every address and night, how many logins the gate refused
+  as too large and how many guesses the limit slowed down. It finds the
+  account in user= on each login line, and the rest as LOGS.md keeps it.
 
 ## Limits
 
@@ -35,3 +36,8 @@ second machine's tool, one staff login, then looks for the account on every
 line and for any password in the gate's Logs tab, in the collector and in
 the files inside the gate. The limit remembers recent attempts, so run it
 right after the gate has started.
+
+## Findings
+
+To be written by whoever makes the change: what the record showed, what
+was changed and why, and which accounts HR must follow up.

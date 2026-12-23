@@ -16,17 +16,24 @@ if [ -z "$NUMBERED" ]; then NUMBERED=1 sh "$0" "$@" | awk '{ printf "%2d| %s\n",
 FILES=changed
 
 sums() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
+seal() { sums "$1/SHA256SUMS" | cut -c1-16; }
+# field .X.Y   one field of docker inspect for the container, e.g. field .Id
+field() { docker inspect -f "{{$1}}" "$C" 2>/dev/null; }
+# is State     whether the container is in that state, e.g. is Running
+is() { [ "$(field .State.$1)" = true ]; }
+# note text    adds one line to the manifest of this copy
+note() { echo "$*" >> "$D/manifest.txt"; }
 
 C="$1"
 if [ -z "$C" ]; then
   for d in forensics/*/; do
     [ -f "$d/SHA256SUMS" ] || continue
     n=$(wc -l < "$d/SHA256SUMS"); ok=$(cd "$d" && sums -c SHA256SUMS 2>/dev/null | grep -c ': OK$')
-    echo "${d%/}: $ok of $n files match their checksums"
+    echo "${d%/}: $((ok)) of $((n)) files match their checksums, seal $(seal "$d")"
   done
   exit
 fi
-if [ "$(docker inspect -f '{{.State.Running}}' "$C" 2>/dev/null)" != "true" ]; then
+if ! is Running; then
   echo "$C is not running"; exit
 fi
 
@@ -38,7 +45,7 @@ echo "  snapshot image: forensics/$C:$T"
 docker top "$C" -o pid,user,args > "$D/processes.txt"
 echo "  processes: $(($(wc -l < "$D/processes.txt") - 1)) kept in processes.txt"
 docker logs "$C" > "$D/log.txt" 2>&1
-echo "  log: $(wc -l < "$D/log.txt") lines kept in log.txt"
+echo "  log: $(($(wc -l < "$D/log.txt"))) lines kept in log.txt"
 
 if [ "$FILES" = mounts ]; then
   docker exec "$C" sh -c '
@@ -55,7 +62,9 @@ else
   done
   from="listed by docker diff, copied out with docker cp"
 fi
-echo "  files: $(find "$D/files" -type f | wc -l) copied, $from"
+echo "  files: $(($(find "$D/files" -type f | wc -l))) copied, $from"
+echo "  manifest: $(($(cat "$D/manifest.txt" 2>/dev/null | wc -l))) lines in manifest.txt"
 
 (cd "$D" && find . -type f ! -name SHA256SUMS | sort | while read f; do sums "$f"; done > SHA256SUMS)
-echo "  checksums: $(wc -l < "$D/SHA256SUMS") files in SHA256SUMS"
+echo "  checksums: $(($(wc -l < "$D/SHA256SUMS"))) files in SHA256SUMS"
+echo "  seal, for the incident notes: $(seal "$D")"

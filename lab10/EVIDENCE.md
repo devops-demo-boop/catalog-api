@@ -27,14 +27,30 @@
 
 ## Legal hold
 
-Before every redeploy we want a dated copy of the record with its checksum,
+Before every redeploy we keep a dated copy of the record with its checksum,
 in a hold folder in the home folder of the Docker host, outside the project
-folder. Each run must also tell us whether the record still starts with
-every line of the last copy, and whether every copy still matches its
-checksum. There is no such check yet: please add it as checks/holdcopy.sh.
+folder: `sh checks/holdcopy.sh`. Each run also tells us whether the record
+still starts with every line of the last copy, and whether every copy still
+matches its checksum. The Friday copy above was made with it.
 
 ## Check
 
 `sh checks/keptcheck.sh` shows which volume the collector writes to, whether
 the platform's redeploy would remove it, how many lines it holds and when
 its first line was kept, and every other evidence volume on the Docker host.
+
+## Findings
+
+- The weekly redeploy removed the record: after
+  it the record had 0 lines, and holdcopy said
+  lines were missing. Only the hold copy kept them.
+- The platform's note made a second, empty record
+  called evidence. It is deleted.
+- The record is now an external volume named after
+  the project. A dry run of the redeploy no longer
+  removes it.
+- The collector is read-only, drops every
+  capability and cannot gain new privileges.
+- After a real redeploy, the record still starts
+  with every line of the last copy, and every copy
+  matches its checksum.

@@ -14,8 +14,9 @@
 
 `sh checks/collect.sh <container>` keeps the evidence of a container before
 it is recreated: a snapshot image, the processes, the log and the files,
-each with a checksum, in a new folder under forensics/. Run with no container,
-it checks every folder in forensics/ against its checksums.
+each with a checksum, in a new folder under forensics/, and prints a seal
+for these notes and how many lines the folder's manifest holds. Run with no
+container, it checks every folder in forensics/ against its checksums.
 
 ## Limits
 
