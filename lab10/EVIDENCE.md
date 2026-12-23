@@ -41,16 +41,16 @@ its first line was kept, and every other evidence volume on the Docker host.
 
 ## Findings
 
-- The weekly redeploy removed the record: after
-  it the record had 0 lines, and holdcopy said
-  lines were missing. Only the hold copy kept them.
-- The platform's note made a second, empty record
-  called evidence. It is deleted.
-- The record is now an external volume named after
-  the project. A dry run of the redeploy no longer
-  removes it.
-- The collector is read-only, drops every
-  capability and cannot gain new privileges.
-- After a real redeploy, the record still starts
-  with every line of the last copy, and every copy
-  matches its checksum.
+- The weekly redeploy removed the record
+- After it the record check showed 0 lines
+- The hold copy check said lines were missing
+- Only the hold copy still had those lines
+- A platform note made a second empty record
+- The extra volume called evidence is deleted
+- The record is now an external volume
+- Its name comes from the project name
+- A redeploy dry run no longer removes it
+- The collector filesystem is read only
+- No capabilities and no new privileges
+- After a real redeploy no line was lost
+- Every hold copy matches its checksum

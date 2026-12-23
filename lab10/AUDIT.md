@@ -39,15 +39,15 @@ right after the gate has started.
 
 ## Findings
 
-- Before the change no login line had an account.
-- The second machine pads its form to about 60 KB.
-  nginx kept such a form in a file in the gate: no
-  account in the line, and the password in a file.
-- A 1 MB buffer showed the account, but let each
-  login hold 1 MB of the gate's memory.
-- Login forms over 1 KB are now refused (413). A
-  real login is under 200 bytes.
-- No password is in the Logs tab, the collector or
-  a file in the gate.
-- HR: anna and joy were targeted. The 5 dash rows
-  in the list are the tool's guesses before the fix.
+- Before the fix no login line had an account
+- The second machine pads forms to 60 KB
+- nginx put that form and password in a file
+- So those lines showed a dash not an account
+- A 1 MB buffer brought the account back
+- But each login could hold 1 MB of memory
+- Forms over 1 KB are now refused with 413
+- A real login is under 200 bytes
+- No password in the Logs tab or collector
+- No password in any file in the gate
+- HR must have anna and joy change passwords
+- The 5 dash rows are the tool before the fix
