@@ -1,33 +1,26 @@
 # Log collector (security team, Ines)
 
-The collector keeps every syslog line it receives on UDP port 514 in
-/evidence/gate.log on its own volume, with the time and the sender's address.
-It only appends. Only containers on the logs network can reach it.
+We hand over the code only: collector.py. Please write the image and the
+service for it in this project yourselves, and keep collector.py as it is.
 
-Service block for compose.yaml, under services:
+What it does: it listens for syslog lines on UDP port 514 and appends every
+line it receives, with the time and the sender's address, to the file
+gate.log in the folder /evidence. It only appends. It never reads back,
+changes or deletes a line.
 
-  collector:
-    build: collector
-    volumes:
-      - evidence:/evidence
-    networks:
-      logs:
-        ipv4_address: 10.40.3.30
-    restart: unless-stopped
+What it needs:
 
-Network and volume, at the end of compose.yaml (logs goes under networks:):
+- Python: the same pinned image as the portal, python:3.12.8-alpine. It
+  runs with: python collector.py
+- It must run as user 10001, never as root.
+- A volume of its own, called evidence and mounted at /evidence, so the
+  record outlives the container.
+- An internal network of its own, called logs, with the subnet 10.40.3.0/24.
+  The collector always has the fixed address 10.40.3.30 there. No other
+  network and no published port.
+- It restarts by itself unless someone stopped it on purpose.
 
-  logs:
-    internal: true
-    ipam:
-      config:
-        - subnet: 10.40.3.0/24
-volumes:
-  evidence: {}
-
-A service that sends lines joins the logs network and starts after the
-collector (collector in its depends_on).
-
-nginx can send its access log here itself, with this line in a server block:
-
-    access_log syslog:server=collector:514,tag=gate main;
+Senders join the logs network and start after the collector. Anything that
+speaks syslog over UDP can send, for example Docker's syslog logging driver,
+or nginx itself with a syslog target in its access_log. Tag the lines with
+the service name.
