@@ -22,11 +22,23 @@ it checks every folder in forensics/ against its checksums.
 1. Before the gate is recreated, forensics/ must hold a copy of everything
    the intruder left in the gate and of what was running, with checksums.
 2. forensics/ must not hold a site key or any other secret of the site: the
-   key sits in certs/portal.key only (KEYS.md).
-3. Afterwards the tool must be stopped and nothing of it may be left in the
+   key sits in certs/portal.key only (KEYS.md). The runbook must make sure
+   of that itself, whatever it is told to copy.
+3. Every folder needs a manifest before we can hand it on: the container's
+   full id and its image, whether its root is read-only and which folders
+   live in memory only, when the copy was made in UTC, which user made it
+   on which kind of machine, and how the files were read.
+4. The runbook must refuse to run on a paused container: nothing can be read
+   inside it, and a half-empty copy would look complete.
+5. Afterwards the tool must be stopped and nothing of it may be left in the
    gate.
-4. Everything in LOGS.md, AUDIT.md, EVIDENCE.md, GATE.md, TLS.md and KEYS.md
+6. Everything in LOGS.md, AUDIT.md, EVIDENCE.md, GATE.md, TLS.md and KEYS.md
    stays true.
-5. The compose file, the gate's settings, the portal code, the load balancer
+7. The compose file, the gate's settings, the portal code, the load balancer
    block and its profiles and the collector stay as they are. The runbook
    may change.
+
+## Findings
+
+To be written by whoever collects the evidence: what was found and where,
+which accounts must change their password, and which folder holds the copy.

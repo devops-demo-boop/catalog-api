@@ -10,16 +10,22 @@
   form, and the gate does not write the form down.
 - Last week a second machine, 10.40.1.68, guessed with its own tool. We
   copied its requests into our check as they arrived.
+- HR wants one command for their morning list. It reads the collector's
+  record and prints every account that got wrong passwords with how many,
+  and how many logins the gate refused as too large. There is no such
+  check yet: please add it as checks/targets.sh.
 
 ## Limits
 
 1. Every guess the portal answers must show which account it was for, in
    the gate's Logs tab and in the collector.
-2. No password, not even a wrong guess, may be written anywhere: not in the
+2. Every login line must also show how large the request was and what the
+   gate's limit did with it, so padded or slowed guesses stand out.
+3. No password, not even a wrong guess, may be written anywhere: not in the
    Logs tab, not in the collector, not in a file inside the gate.
-3. Everything in LOGS.md, GATE.md, TLS.md and KEYS.md stays true: run
-   logcheck, gatecheck and tlscheck after the change.
-4. The portal code, the load balancer block and its profiles, and the
+4. Everything in LOGS.md, GATE.md, TLS.md and KEYS.md stays true: run
+   logcheck and gatecheck after the change.
+5. The portal code, the load balancer block and its profiles, and the
    collector stay as they are. The gate's settings may change.
 
 ## Check
