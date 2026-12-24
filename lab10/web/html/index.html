@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sports hall – free courts</title></head>
+<body>
+<h1>Free courts this week</h1>
+<ul id="slots"><li>Loading…</li></ul>
+<script>
+fetch('/api/slots').then(r => r.json()).then(d => {
+  document.getElementById('slots').innerHTML = d.slots
+    .map(s => '<li>' + s.court + ', ' + s.day + ' ' + s.time + '</li>').join('');
+});
+</script>
+</body>
+</html>

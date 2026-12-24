@@ -1,79 +1,55 @@
-# Staff portal of the second warehouse.
-# Staff reach it from the site network through the site load balancer.
+# Court booking site of the sports hall.
+# Residents open the web front from the hall's network; staff use the admin tool.
 services:
-  portal:
-    build: portal
-    networks: [app]
-    restart: unless-stopped
-
-  collector:
-    build: collector
-    read_only: true
-    pids_limit: 8
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    healthcheck:
-      test: grep -c . /evidence/gate.log
-      interval: 5s
-      retries: 1
-    volumes:
-      - evidence:/evidence
-    networks:
-      logs:
-        ipv4_address: 10.40.3.30
-    restart: unless-stopped
-
-  gate:
-    build: gate
-    depends_on: [portal, collector]
-    read_only: true
-    tmpfs:
-      - /var/cache/nginx
-      - /var/run
-    volumes:
-      - ./certs:/etc/nginx/certs:ro
-    networks:
-      app: {}
-      logs: {}
-      dmz:
-        ipv4_address: 10.40.2.20
-    restart: unless-stopped
-
-  # Platform team's load balancer block, the same at every site (PLATFORM.md).
-  lb:
+  web:
     image: nginx:1.27.3-alpine
-    command: nginx -c /etc/nginx/lb/tls-pass-proxy.conf -g "daemon off;"
+    ports:
+      - "8080:80"
     volumes:
-      - ./lb:/etc/nginx/lb:ro
-    depends_on: [gate]
-    networks:
-      site:
-        ipv4_address: 10.40.1.10
-      dmz:
-        ipv4_address: 10.40.2.10
+      - ./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web/html:/usr/share/nginx/html:ro
+    depends_on: [api]
     restart: unless-stopped
 
-networks:
-  app:
-    internal: true
-  dmz:
-    internal: true
-    ipam:
-      config:
-        - subnet: 10.40.2.0/24
-  site:
-    internal: true
-    ipam:
-      config:
-        - subnet: 10.40.1.0/24
-  logs:
-    internal: true
-    ipam:
-      config:
-        - subnet: 10.40.3.0/24
+  api:
+    build: api
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db
+      DB_NAME: courts
+      DB_USER: courts
+      DB_PASSWORD: demo-courts-pass
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17.2-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: courts
+      POSTGRES_USER: courts
+      POSTGRES_PASSWORD: demo-courts-pass
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - courts:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U courts -d courts
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  adminer:
+    image: adminer:4.8.1
+    ports:
+      - "8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on: [db]
+    restart: unless-stopped
+
 volumes:
-  evidence:
-    external: true
-    name: ${COMPOSE_PROJECT_NAME}_evidence
+  courts: {}

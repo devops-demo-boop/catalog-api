@@ -1,10 +1,18 @@
-# Staff portal, second warehouse
+# Court booking site of the sports hall
 
-Warehouse staff log in here to see their shift plan and to clock in.
+Residents see the free courts of the week on the hall's site. Staff edit
+bookings with the admin tool.
 
-- `portal`: the login and shift app (Python), on the internal app network.
-- `gate`: nginx in front of the portal, owned by the site team.
-- `lb`: the platform team's site load balancer; staff machines reach it on the
-  site network (10.40.1.0/24).
+- web: the public web front (nginx). It serves the page and sends /api/
+  to the API. Staff also reach the admin tool through it, at /admin/.
+- api: lists the free slots from the database (Python, standard library).
+- db: PostgreSQL with the courts and the weekly slots.
+- adminer: the staff admin tool for the database.
 
-Run: `docker compose up -d --build`
+Start it from this folder:
+
+    docker compose up -d --build
+
+The site is on port 8080 of the office computer, and the admin tool
+is on port 8081. The passwords in
+compose.yaml are demo values for this copy only.
