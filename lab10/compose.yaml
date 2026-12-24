@@ -9,10 +9,15 @@ services:
   collector:
     build: collector
     read_only: true
+    pids_limit: 4
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
+    healthcheck:
+      test: grep -c . /evidence/gate.log
+      interval: 5s
+      retries: 1
     volumes:
       - evidence:/evidence
     networks:

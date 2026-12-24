@@ -36,8 +36,20 @@ intact() {
 }
 
 mkdir -p "$HOLD"
+if ! last_copy; then
+  echo no copy on hold yet so nothing to compare
+elif starts_with $LAST; then
+  echo the record still starts with all $N lines of the last copy
+else
+  echo LINES MISSING: the record no longer starts with the $N lines of the last copy
+fi
 
 T=$(date +%Y%m%d-%H%M%S)
 kept > "$HOLD/gate-$T.log"
 (cd "$HOLD" && shasum -a 256 "gate-$T.log" >> SHA256SUMS)
 echo "new copy: $(($(wc -l < "$HOLD/gate-$T.log"))) lines, in the hold folder as gate-$T.log"
+if intact; then
+  echo copies on hold: $OK of $ALL match their checksums
+else
+  echo COPIES CHANGED: only $OK of $ALL copies on hold match their checksums
+fi

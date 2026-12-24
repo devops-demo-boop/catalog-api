@@ -43,6 +43,10 @@ elif starts_with $LAST; then
 else
   echo LINES MISSING: the record no longer starts with the $N lines of the last copy
 fi
+if ! kept | grep -q .; then
+  echo the record is empty so no copy is taken
+  exit
+fi
 
 T=$(date +%Y%m%d-%H%M%S)
 kept > "$HOLD/gate-$T.log"

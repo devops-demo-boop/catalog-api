@@ -24,15 +24,17 @@
 6. The platform's redeploy commands, the portal code, the load balancer
    block and its profiles, the collector's code and the gate's settings
    stay as they are.
+7. If the collector ever writes into an empty record again, Docker Desktop
+   must show it on the collector itself, without anyone running a check.
 
 ## Legal hold
 
 Before every redeploy we keep a dated copy of the record with its checksum,
 in a hold folder in the home folder of the Docker host, outside the project
 folder: `sh checks/holdcopy.sh`. The Friday copy above was made with it.
-So far it only takes the copy. Please make each run also tell us whether
-the record still starts with every line of the last copy, and whether every
-copy on hold still matches its checksum.
+Each run also tells us whether the record still starts with every line of
+the last copy, and whether every copy on hold still matches its checksum.
+An empty copy must never become the last copy on hold.
 
 ## Check
 
