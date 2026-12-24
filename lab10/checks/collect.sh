@@ -59,6 +59,12 @@ fi
 
 T=$(date +%H%M%S); D="forensics/$C-$T"; mkdir -p "$D/files"
 echo "evidence of $C in $D:"
+note container: field Id
+note image: field Image
+note made at: date -u
+note made by user: id -u
+note on machine: uname -sm
+note files read: echo $FILES
 
 docker commit "$C" "forensics/$C:$T" >/dev/null
 echo "  snapshot image: forensics/$C:$T"
