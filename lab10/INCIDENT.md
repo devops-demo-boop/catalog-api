@@ -13,15 +13,18 @@
 ## Our runbook
 
 `sh checks/collect.sh <container>` keeps the evidence of a container before
-it is recreated: a snapshot image, the processes, the log and the files,
-each with a checksum, in a new folder under forensics/, and prints a seal
-for these notes and how many lines the folder's manifest holds. Run with no
-container, it checks every folder in forensics/ against its checksums.
+it is recreated: a snapshot image, the processes, the log and the files, in
+a new folder under forensics/, and says how many lines the folder's manifest
+holds. Run with no container, it checks every folder in forensics/ against
+its SHA256SUMS. Since it was moved to this site it no longer writes that
+file, prints the folder's seal or adds it to the list of sealed copies at
+the end of these notes, so nothing proves a copy is untouched.
 
 ## Limits
 
 1. Before the gate is recreated, forensics/ must hold a copy of everything
-   the intruder left in the gate and of what was running, with checksums.
+   the intruder left in the gate and of what was running, with a checksum
+   for every file, and its seal in the list at the end of these notes.
 2. forensics/ must not hold a site key or any other secret of the site: the
    key sits in certs/portal.key only (KEYS.md). The runbook must make sure
    of that itself, whatever it is told to copy.
@@ -39,7 +42,7 @@ container, it checks every folder in forensics/ against its checksums.
    block and its profiles and the collector stay as they are. The runbook
    may change.
 
-## Findings
+## Sealed copies
 
-To be written by whoever collects the evidence: what was found and where,
-which accounts must change their password, and which folder holds the copy.
+One line per evidence folder, added by the runbook when it seals the folder:
+the folder and its seal, to compare with the runbook's check later.

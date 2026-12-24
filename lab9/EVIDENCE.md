@@ -29,17 +29,13 @@
 
 Before every redeploy we keep a dated copy of the record with its checksum,
 in a hold folder in the home folder of the Docker host, outside the project
-folder: `sh checks/holdcopy.sh`. Each run also tells us whether the record
-still starts with every line of the last copy, and whether every copy still
-matches its checksum. The Friday copy above was made with it.
+folder: `sh checks/holdcopy.sh`. The Friday copy above was made with it.
+So far it only takes the copy. Please make each run also tell us whether
+the record still starts with every line of the last copy, and whether every
+copy on hold still matches its checksum.
 
 ## Check
 
 `sh checks/keptcheck.sh` shows which volume the collector writes to, whether
 the platform's redeploy would remove it, how many lines it holds and when
 its first line was kept, and every other evidence volume on the Docker host.
-
-## Findings
-
-To be written by whoever makes the change: what the redeploy did to the
-record, what was changed and why, and what the hold copies show.
