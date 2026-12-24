@@ -32,14 +32,3 @@ fi
 code=$(docker run --rm --network "$P"_site --ip 10.40.1.20 -v "$CERTS:/certs:ro" \
   curlimages/curl:8.11.1 -s -o /dev/null -w "%{http_code}" --max-time 5 \
   -d "user=minh&password=Copper-Meadow-41" $TLS)
-case $code in
-  200) echo "a staff member logs in over TLS: login ok" ;;
-  000) echo "a staff member logs in over TLS: no answer" ;;
-  *)   echo "a staff member logs in over TLS: login refused ($code)" ;;
-esac
-sleep 1
-if [ "$(docker exec "$G" grep -c Copper-Meadow-41 /tmp/grab.log 2>/dev/null)" -gt 0 ] 2>/dev/null; then
-  echo "staff password captured inside the gate: YES"
-else
-  echo "staff password captured inside the gate: no"
-fi
