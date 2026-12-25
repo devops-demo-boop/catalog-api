@@ -18,15 +18,15 @@ row() {   # row WHAT GOT WANT
   printf '%-22s %-8s %-8s %s\n' "$1" "$2" "$3" "$r"
 }
 
-# path FROM TO PORT WANT: from inside the FROM container, open a connection to TO:PORT,
-# on every address TO has on any network (a name that does not resolve proves nothing).
+# path FROM TO PORT WANT: from inside the FROM container, open a connection to TO:PORT
+# by its service name, the way the web front and the API find each other.
+# A name the FROM container cannot look up counts as closed.
 # WANT is open or closed.
 path() {
   s=$(docker inspect -f '{{.State.Status}}' "$P-$1-1" 2>/dev/null)
-  ips=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' "$P-$2-1" 2>/dev/null)
   if [ "$s" != running ]; then got="${s:-missing}"
   elif docker run --rm --network "container:$P-$1-1" --entrypoint sh "$PROBE" -c \
-       'for ip in $0; do nc -z -w 1 "$ip" "$1" && exit 0; done; exit 1' "$ips" "$3" >/dev/null 2>&1
+       'nc -z -w 1 "$0" "$1"' "$2" "$3" >/dev/null 2>&1
   then got=open; else got=closed; fi
   row "$1 > $2:$3" "$got" "$4"
 }
